@@ -32,6 +32,14 @@
   <sub>The dashboard on a 184 × 52 terminal. Sample data, not a real machine.</sub>
 </p>
 
+## On real hardware
+
+<p align="center">
+  <img src="docs/assets/lenovo-loq.jpg" alt="inference-monitor running full screen on a Lenovo LOQ laptop" width="60%"><br>
+  <sub>A Lenovo LOQ 15IRX9 (RTX 4060 8 GB) used as a home inference server, running <code>imon</code> full screen in a kitty terminal while Qwen4-35B-A3B is loaded.
+  The key QR code is covered in this photo.</sub>
+</p>
+
 ## Why
 
 Running a model on your own hardware means asking the same questions over and over. Is it reading the prompt or generating? How full is the context?
