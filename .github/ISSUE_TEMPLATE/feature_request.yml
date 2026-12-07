@@ -1,0 +1,20 @@
+name: Feature request
+description: An idea for a panel, an engine or a setting
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What do you want to see or do?
+      description: Start with the question you were trying to answer, not the solution.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: How could it work?
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options: [A new engine, A panel or graph, Model switching, Gate and keys, Configuration, Documentation, Other]

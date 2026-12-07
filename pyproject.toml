@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -7,14 +7,14 @@ name = "inference-monitor"
 version = "0.1.5"
 description = "A terminal dashboard for local LLM inference: llama.cpp and Vibed Strata, tailored to your hardware."
 readme = "README.md"
-license = { text = "Apache-2.0" }
+license = "Apache-2.0"
+license-files = ["LICENSE"]
 requires-python = ">=3.11"
 authors = [{ name = "jrush-vj" }]
 keywords = ["llm", "inference", "llama.cpp", "monitor", "tui", "gpu"]
 classifiers = [
   "Environment :: Console",
   "Intended Audience :: Developers",
-  "License :: OSI Approved :: Apache Software License",
   "Operating System :: POSIX :: Linux",
   "Programming Language :: Python :: 3",
   "Topic :: System :: Monitoring",
@@ -29,6 +29,9 @@ imon = "inference_monitor.cli:main"
 
 [project.urls]
 Homepage = "https://github.com/jrush-vj/inference-monitor"
+Documentation = "https://github.com/jrush-vj/inference-monitor/tree/main/docs"
+Issues = "https://github.com/jrush-vj/inference-monitor/issues"
+Changelog = "https://github.com/jrush-vj/inference-monitor/blob/main/CHANGELOG.md"
 
 [tool.setuptools.packages.find]
 where = ["src"]

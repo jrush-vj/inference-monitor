@@ -1,0 +1,41 @@
+name: Bug report
+description: Something is wrong or missing in the dashboard
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What did you expect, and what did you see instead?
+    validations:
+      required: true
+  - type: textarea
+    id: doctor
+    attributes:
+      label: Output of `imon doctor`
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: inference-monitor version
+      placeholder: "imon version"
+    validations:
+      required: true
+  - type: input
+    id: engine
+    attributes:
+      label: Engine and version
+      placeholder: "llama.cpp b5000, or Vibed Strata 0.2.14"
+  - type: input
+    id: env
+    attributes:
+      label: Python, OS, terminal and its size
+      placeholder: "Python 3.12, Arch Linux, kitty 184x52"
+  - type: textarea
+    id: frame
+    attributes:
+      label: A frame, if it is visual
+      description: "`NO_COLOR=1 imon --once --size 184x52`. Please remove API keys."
+      render: text
