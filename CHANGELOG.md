@@ -8,3 +8,7 @@ First release.
 - Square CPU tiles with performance and efficiency core labels, braille graphs, GPU, RAM and engine panels.
 - Alerts, model switching popup (`m`), optional gate with rotating API keys, key QR code and live text.
 - `imon doctor`, `imon init`, `imon control`.
+
+## 0.1.1
+
+- The model popup marks the loaded model for command backends (`match` and `engine` keys).
