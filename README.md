@@ -34,34 +34,18 @@
 
 ## On real hardware
 
-<p align="center">
-  <img src="docs/assets/lenovo-loq.jpg" alt="inference-monitor running full screen on a Lenovo LOQ laptop" width="60%"><br>
-  <sub>A Lenovo LOQ 15IRX9 (RTX 4060 8 GB) used as a home inference server, running <code>imon</code> full screen in a kitty terminal while Qwen4-35B-A3B is loaded.
-  The key QR code is covered in this photo.</sub>
-</p>
+A Lenovo LOQ 15IRX9 (RTX 4060 8 GB) used as a home inference server, before and after. The key QR code is covered in the second photo.
 
-## Why
-
-Running a model on your own hardware means asking the same questions over and over. Is it reading the prompt or generating? How full is the context?
-Why did decode speed halve? Is the model still in the page cache or is the SSD thrashing? `nvidia-smi` and `htop` answer a piece each.
-`imon` puts the answers on one screen, and knows enough about the engine to explain them: expert-cache hit rate, speculative-decoding acceptance,
-CPU-offloaded layers, launch arguments.
-
-## What it shows
-
-| Panel | Content |
-|---|---|
-| **Header** | Model, quantisation, state (reading prompt, generating, idle), engine and version, uptime, alerts. |
-| **LLM details** | Decode speed in big digits, prompt progress, context fill, KV cache estimate, architecture, experts, speculative decoding, sampling, launch arguments, session totals. |
-| **CPU cores** | A square grid of tiles, one per thread, coloured by load. Performance and efficiency cores on Intel hybrid CPUs are labelled `P0 … E7`. Threads the engine runs on are marked. |
-| **GPU** | VRAM split into weights and KV cache, expert cache, power, clocks, fan, throttle reasons. NVIDIA through `nvidia-smi`, AMD through sysfs. |
-| **RAM** | How much of the model sits in the page cache, swap, memory pressure, SSD read rate, page faults. |
-| **Graphs** | Smooth braille area or line graphs (or blocks, or one-line sparklines) over 30 s, 2 min or 10 min. |
-| **Live text** | The reply as it streams, reasoning and answer apart. Needs the [gate](docs/key-rotation.md). |
-| **API key QR** | Optional. Scan your key and address with a phone. Press `q` to swap it for a decoy. |
-
-It also **switches models** (`m`), draws **alerts** (GPU too hot, SSD busy, the model does not fit the page cache) and can run a small
-**gate** in front of the engine that rotates API keys on a schedule.
+<table>
+  <tr>
+    <td width="50%" align="center"><img src="docs/assets/lenovo-loq-before.jpg" alt="Before: a bare login prompt on the laptop screen"></td>
+    <td width="50%" align="center"><img src="docs/assets/lenovo-loq-after.jpg" alt="After: inference-monitor full screen with the model loaded"></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Before</b><br><sub>A login prompt on a bare console. Nothing tells you what the model is doing.</sub></td>
+    <td align="center"><b>After</b><br><sub><code>imon</code> full screen in a kitty terminal, with Qwen4-35B-A3B loaded.</sub></td>
+  </tr>
+</table>
 
 ## Supported
 
