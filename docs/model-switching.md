@@ -28,6 +28,9 @@ name = "Qwen4 XL"
 command = "systemctl --user restart llama-xl"
 ```
 
+Add `match = "IQ4_XS"` (text from the running model's file name or quantisation) and, if two engines serve the same model,
+`engine = "llamacpp"` or `"strata"`, and the popup marks the entry that is loaded now.
+
 The command runs in the background through your shell. It must stop the old engine and start the new one; two services that conflict
 with each other (`Conflicts=` in systemd) do that without any script.
 

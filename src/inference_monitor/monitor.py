@@ -153,7 +153,7 @@ class Monitor(threading.Thread):
     def open_picker(self) -> None:
         if self.switcher is None:
             self.switcher = switch.detect(self.cfg)
-        models = self.switcher.models()
+        models = self.switcher.models(self.data.get("state"))
         if not models:
             self.say("no models to switch between: see docs/model-switching.md")
             return

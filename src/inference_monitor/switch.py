@@ -22,7 +22,7 @@ from .engines import base
 class Switcher:
     name = "off"
 
-    def models(self) -> list[dict]:
+    def models(self, state: dict | None = None) -> list[dict]:
         return []
 
     def current(self) -> str:
@@ -54,7 +54,7 @@ class LlamaSwap(Switcher):
         r = base.http_json(url.rstrip("/") + "/running", headers={"Authorization": f"Bearer {key}"} if key else {})
         return isinstance(r, dict) and "running" in r
 
-    def models(self) -> list[dict]:
+    def models(self, state: dict | None = None) -> list[dict]:
         data = (base.http_json(self.url + "/v1/models", headers=self.headers) or {}).get("data", [])
         cur = self.current()
         return [{"id": m["id"], "name": m.get("name") or m["id"], "loaded": m["id"] == cur} for m in data if not m.get("unlisted")]
@@ -83,8 +83,17 @@ class Command(Switcher):
     def __init__(self, entries: list[dict]):
         self.entries = entries
 
-    def models(self) -> list[dict]:
-        return [{"id": e["name"], "name": e["name"], "loaded": bool(e.get("loaded"))} for e in self.entries]
+    def models(self, state: dict | None = None) -> list[dict]:
+        """An entry counts as loaded when its `match` text appears in the running model's file name or quantisation
+        (and its optional `engine` is the running engine), so the popup can show which model is current."""
+        state = state or {}
+        text = (str(state.get("model_file", "")) + " " + str(state.get("quant", ""))).lower()
+        out = []
+        for e in self.entries:
+            match = str(e.get("match", "")).lower()
+            loaded = bool(e.get("loaded")) or bool(match and match in text and e.get("engine") in (None, state.get("kind")))
+            out.append({"id": e["name"], "name": e["name"], "loaded": loaded})
+        return out
 
     def switch(self, model_id: str) -> tuple[bool, str]:
         for e in self.entries:

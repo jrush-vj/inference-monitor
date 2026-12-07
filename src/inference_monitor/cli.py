@@ -31,7 +31,7 @@ def doctor(cfg: dict) -> int:
     else:
         print("Engine  none found. Start llama-server or the Vibed Strata server, or set [engine] url in the config.")
     sw = switch.detect(cfg)
-    print("Switch ", f"{sw.name}, {len(sw.models())} models" if sw.name != "off" else "off (see docs/model-switching.md)")
+    print("Switch ", f"{sw.name}, {len(sw.models(eng.sample() if eng else None))} models" if sw.name != "off" else "off (see docs/model-switching.md)")
     q = monitor.qr_info(cfg)
     print("QR     ", "off" if q is None else q.get("error", "ready"))
     print("Config ", config.config_path())

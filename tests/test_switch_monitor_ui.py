@@ -87,7 +87,7 @@ class FakeSwitcher(switch.Switcher):
     def __init__(self):
         self.switched = []
 
-    def models(self):
+    def models(self, state=None):
         return [{"id": "a", "name": "A", "loaded": False}, {"id": "b", "name": "B", "loaded": True}]
 
     def switch(self, model_id):
@@ -219,3 +219,11 @@ def test_qr_info_masks_the_key_and_reads_a_static_key_file(tmp_path):
     assert info["payload"] == "http://10.0.0.2:8080#sk-secret-1234567890abcd" and "secret" not in info["key"]
     cfg["qr"]["payload"] = "key"
     assert monitor.qr_info(cfg)["payload"] == "sk-secret-1234567890abcd"
+
+
+def test_command_entries_are_marked_loaded_by_match():
+    sw = switch.Command([{"name": "IQ4 on llama", "command": "true", "match": "IQ4_XS", "engine": "llamacpp"},
+                         {"name": "IQ4 on fork", "command": "true", "match": "IQ4_XS", "engine": "strata"}])
+    state = {"kind": "strata", "model_file": "Qwen4-UD-IQ4_XS-00001.gguf", "quant": "UD-IQ4_XS"}
+    assert [m["loaded"] for m in sw.models(state)] == [False, True]
+    assert [m["loaded"] for m in sw.models(None)] == [False, False]
