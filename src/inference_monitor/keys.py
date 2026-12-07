@@ -18,6 +18,19 @@ def decode(data: str) -> str:
     return data[:1].lower() if len(data) == 1 else ""
 
 
+def decode_all(data: str) -> list[str]:
+    """Split what one read returned into keys: fast typing or a paste can deliver several at once."""
+    keys, i = [], 0
+    while i < len(data):
+        if data[i] == "\x1b" and data[i + 1:i + 2] in ("[", "O") and i + 2 < len(data):
+            keys.append(decode(data[i:i + 3]))
+            i += 3
+        else:
+            keys.append(decode(data[i]))
+            i += 1
+    return [k for k in keys if k]
+
+
 class KeyReader(threading.Thread):
     """Calls on_key(name) for each key. Does nothing when stdin is not a terminal."""
 
@@ -42,8 +55,7 @@ class KeyReader(threading.Thread):
                 if not select.select([fd], [], [], 0.2)[0]:
                     continue
                 data = os.read(fd, 8).decode("utf-8", "ignore")
-                key = decode(data)
-                if key:
+                for key in decode_all(data):
                     self.on_key(key)
         finally:
             termios.tcsetattr(fd, termios.TCSADRAIN, self.old)
