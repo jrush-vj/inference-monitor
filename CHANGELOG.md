@@ -16,3 +16,7 @@ First release.
 ## 0.1.2
 
 - Shorter labels on the spare CPU tiles so nothing is cut off; the live-text hint points at the right page.
+
+## 0.1.3
+
+- The gate reads a request body before refusing it, so a refused client sees the 401 instead of a reset connection.

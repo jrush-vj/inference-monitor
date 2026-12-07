@@ -132,11 +132,11 @@ def make_handler(ring: KeyRing, upstream: str, live_file: Path | None):
             self.wfile.write(body)
 
         def handle_any(self) -> None:
+            length = int(self.headers.get("Content-Length") or 0)
+            body = self.rfile.read(length) if length else None  # read it even when refusing: closing with unread data resets the connection
             key = self.headers.get("Authorization", "").removeprefix("Bearer ").strip()
             if not ring.valid(key):
                 return self.deny()
-            length = int(self.headers.get("Content-Length") or 0)
-            body = self.rfile.read(length) if length else None
             headers = {k: v for k, v in self.headers.items() if k.lower() not in HOP}
             conn = http.client.HTTPConnection(up.hostname, up.port or 80, timeout=3600)
             try:
