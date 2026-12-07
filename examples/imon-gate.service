@@ -1,0 +1,11 @@
+# ~/.config/systemd/user/imon-gate.service
+# systemctl --user enable --now imon-gate
+[Unit]
+Description=inference-monitor gate (rotating API keys in front of the engine)
+
+[Service]
+ExecStart=%h/.local/bin/imon gate
+Restart=on-failure
+
+[Install]
+WantedBy=default.target

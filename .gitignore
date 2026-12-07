@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+dist/
+build/
+*.egg-info/
+.pytest_cache/
+# never commit secrets or machine-specific config
+config.toml
+*.key
+*api-key*
+keys.json
+live.json
+.env

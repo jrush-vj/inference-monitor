@@ -1,0 +1,10 @@
+# Changelog
+
+## 0.1.0
+
+First release.
+
+- Terminal dashboard for llama.cpp (`llama-server`, llama-swap) and the Vibed Strata fork, found automatically.
+- Square CPU tiles with performance and efficiency core labels, braille graphs, GPU, RAM and engine panels.
+- Alerts, model switching popup (`m`), optional gate with rotating API keys, key QR code and live text.
+- `imon doctor`, `imon init`, `imon control`.
