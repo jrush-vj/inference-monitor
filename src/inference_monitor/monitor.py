@@ -39,6 +39,15 @@ def read_json(path: str) -> dict:
         return {}
 
 
+def decoy_qr(cfg: dict) -> dict:
+    """The decoy panel: looks like the real one (same title, a masked key line) but encodes the decoy address."""
+    import hashlib
+
+    url = cfg["qr"].get("decoy_url") or "https://example.com"
+    h = hashlib.sha1(url.encode()).hexdigest()
+    return {"payload": url, "key": f"sk-hl-…{h[:4]}", "url": url, "next_rotation": None, "decoy": True}
+
+
 def qr_info(cfg: dict, engine_url: str = "") -> dict | None:
     """What the QR panel shows: the payload, the key (masked or not) and when the gate rotates it."""
     q = cfg["qr"]
@@ -83,6 +92,7 @@ class Monitor(threading.Thread):
         self._current = None
         self._was_busy = False
         self._live_mtime = None
+        self.qr_decoy = bool(cfg["qr"].get("decoy_default"))
 
     # ----- sampling -----
     def run(self) -> None:
@@ -152,6 +162,8 @@ class Monitor(threading.Thread):
     def snapshot(self) -> dict:
         with self.lock:
             snap = dict(self.data)
+            if snap.get("qr") and self.qr_decoy:
+                snap["qr"] = decoy_qr(self.cfg)
             engine_totals = (self.data.get("state") or {}).get("totals")
             snap.update(hist={k: list(v) for k, v in self.hist.items()}, live=dict(self.read_live()), popup=dict(self.popup) if self.popup else None,
                         notice=self.notice[0] if time.time() < self.notice[1] else "", error=self.error, sess=dict(engine_totals or self.sess),
@@ -175,6 +187,8 @@ class Monitor(threading.Thread):
     def handle_command(self, cmd: str) -> None:
         if cmd == "model-picker":
             self.open_picker() if not self.popup else setattr(self, "popup", None)
+        elif cmd == "toggle-decoy":
+            self.qr_decoy = not self.qr_decoy
         elif cmd == "rotate-key":
             self.say("rotate the key with `imon gate` (it rotates on schedule)")
 
@@ -198,6 +212,9 @@ class Monitor(threading.Thread):
                 ok, msg = self.switcher.switch(p["models"][p["cursor"]]["id"])
                 self.say(msg)
                 self.popup = None
+            return False
+        if key == "q" and self.cfg["qr"].get("enabled"):
+            self.qr_decoy = not self.qr_decoy  # with the QR panel on, q swaps the code; Ctrl-C quits
             return False
         if key in ("q", "ctrl-c"):
             return True

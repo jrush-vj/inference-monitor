@@ -1,7 +1,7 @@
 """A tiny local control socket, so other programs can talk to the running dashboard.
 
 Send one line, for example:  echo model-picker | socat - UNIX-CONNECT:$XDG_RUNTIME_DIR/inference-monitor/control.sock
-Commands: model-picker (open the model popup), rotate-key (ask for a new key when the gate is used)."""
+Commands: model-picker (open the model popup), toggle-decoy (swap the QR code for the decoy), rotate-key (ask for a new key when the gate is used)."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ import threading
 from pathlib import Path
 from typing import Callable
 
-COMMANDS = {"model-picker", "rotate-key"}
+COMMANDS = {"model-picker", "rotate-key", "toggle-decoy"}
 
 
 def socket_path(cfg: dict) -> Path:

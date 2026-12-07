@@ -241,3 +241,52 @@ def test_live_text_is_reread_when_the_file_changes(tmp_path):
     live.write_text(json.dumps({"answer": "one two", "done": False}))
     os.utime(live, (live.stat().st_atime, live.stat().st_mtime + 5))
     assert mon.snapshot()["live"]["answer"] == "one two"
+
+
+def qr_monitor(tmp_path, enabled=True):
+    key = tmp_path / "key"
+    key.write_text("sk-real-secret-1234567890\n")
+    cfg = config.load("/nonexistent")
+    cfg["qr"].update(enabled=enabled, key_file=str(key), public_url="http://10.0.0.2:8080")
+    cfg["gate"]["state_file"] = str(tmp_path / "none.json")
+    mon = monitor.Monitor(cfg)
+    mon.data = {"sys": {}, "gpu": {}, "state": None, "qr": monitor.qr_info(cfg)}
+    return mon, cfg
+
+
+def test_q_swaps_the_qr_code_for_the_decoy_and_back(tmp_path):
+    mon, cfg = qr_monitor(tmp_path)
+    real = mon.snapshot()["qr"]["payload"]
+    assert real == "http://10.0.0.2:8080#sk-real-secret-1234567890"
+    assert mon.handle_key("q") is False              # q no longer quits while the QR panel is on
+    shown = mon.snapshot()["qr"]
+    assert shown["payload"] == cfg["qr"]["decoy_url"] and shown["decoy"] and shown["next_rotation"] is None
+    assert "secret" not in json.dumps(shown) and "10.0.0.2" not in json.dumps(shown)
+    mon.handle_key("q")
+    assert mon.snapshot()["qr"]["payload"] == real
+    assert mon.handle_key("ctrl-c") is True
+
+
+def test_q_still_quits_when_there_is_no_qr_panel(tmp_path):
+    mon, _ = qr_monitor(tmp_path, enabled=False)
+    assert mon.handle_key("q") is True
+
+
+def test_decoy_can_be_the_default_and_toggled_from_the_control_socket(tmp_path):
+    mon, cfg = qr_monitor(tmp_path)
+    mon.handle_command("toggle-decoy")
+    assert mon.snapshot()["qr"]["decoy"]
+    cfg["qr"]["decoy_default"] = True
+    assert monitor.Monitor(cfg).qr_decoy is True
+
+
+def test_decoy_panel_draws_the_decoy_code_and_never_the_real_key(tmp_path):
+    from inference_monitor import widgets
+    mon, cfg = qr_monitor(tmp_path)
+    mon.handle_key("q")
+    snap = snapshot()
+    snap["qr"] = mon.snapshot()["qr"]
+    text = render(snap, cfg)
+    expected = widgets.qr_rows(cfg["qr"]["decoy_url"], quiet=1)
+    assert all(row in text for row in expected[:3]), "the decoy code must fit the panel"
+    assert "API KEY" in text and "secret" not in text and "terminal too small" not in text

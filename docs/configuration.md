@@ -45,6 +45,11 @@ while a request runs), `ram` (memory pressure above `pressure` percent) and `swa
 | `public_url` | `""` | The address other devices use. Empty means this machine's LAN address and the gate's or engine's port. |
 | `key_file` | `""` | A fixed key, when you do not use the gate. |
 | `mask` | `true` | Show only the first and last characters of the key under the code. |
+| `decoy_url` | a rickroll GIF | The address the decoy code holds. Press `q` to swap it in. Keep it short: a long address makes a bigger code that may not fit the panel (about 60 characters fit). |
+| `decoy_default` | `false` | Start with the decoy showing. |
+
+The decoy panel keeps the title and a masked key line, and hides the rotation countdown. A faint dot after the key line tells you the decoy is up.
+`imon control toggle-decoy` does the same swap from another program, for example a hotkey.
 
 ## `[gate]`, `[switch]`, `[live]`, `[control]`
 

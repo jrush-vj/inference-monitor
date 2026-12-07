@@ -453,7 +453,10 @@ def qr_panel(snap: dict, cfg: dict) -> Panel:
         if q.get("next_rotation"):
             d = max(0, int(q["next_rotation"] - time.time()))
             yield Text(f"rotates in {d // 3600:02d}:{d % 3600 // 60:02d}:{d % 60:02d}", style=C["dim"])
-        yield Text(q["key"], style="grey85")
+        last = Text(q["key"], style="grey85")
+        if q.get("decoy"):
+            last.append(" ·", style="grey23")  # barely visible: tells the owner the decoy is showing
+        yield last
 
     return panel("API KEY", draw)
 

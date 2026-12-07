@@ -25,3 +25,7 @@ First release.
 
 - Live text follows the stream on every redraw, not once a second.
 - `[gate] auth = false`: a keyless gate that only taps the streamed text for the live panel.
+
+## 0.1.5
+
+- Decoy QR code: `q` swaps the real key code for a decoy (a rickroll GIF by default); `[qr] decoy_url`, `decoy_default`, `imon control toggle-decoy`. With the QR panel on, quit with Ctrl-C.

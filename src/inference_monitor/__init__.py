@@ -1,3 +1,3 @@
 """inference-monitor: a terminal dashboard for local LLM inference."""
 
-__version__ = "0.1.4"
+__version__ = "0.1.5"

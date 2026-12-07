@@ -26,6 +26,7 @@ fork out of the box.
 - **Alerts** in the header: GPU too hot, SSD busy, the model does not fit the page cache, RAM pressure.
 - **Model switching**: press `m`, pick a model, press Enter. Works with llama-swap, or with commands you configure.
 - **API key QR code** (optional): scan it with your phone or your own app. Keys can rotate on a schedule through the optional gate.
+  Press `q` to swap it for a decoy code (a rickroll by default), so a visitor who scans your screen gets that instead of your key.
 
 ## Install
 
@@ -47,7 +48,8 @@ For anything else, `imon init` writes an example config to `~/.config/inference-
 | Key | Action |
 |---|---|
 | `m` | Open the model popup. `↑` `↓` or `1`–`9` choose, `Enter` confirms, `Esc` cancels. |
-| `q` | Quit. |
+| `q` | With the QR panel on: swap the real QR code for the decoy (and back). Otherwise: quit. |
+| `Ctrl-C` | Quit. |
 
 If a request is running when you confirm, the popup asks you to press Enter a second time, because switching stops it.
 

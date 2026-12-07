@@ -38,6 +38,10 @@ DEFAULTS: dict = {
         # a file holding a fixed API key. Ignored when the gate is running (it writes its own state file).
         "key_file": "",
         "mask": True,
+        # q swaps the real code for a decoy one (a privacy shield for the screen). The default is a rickroll,
+        # kept short so its code fits the panel: a longer address makes a bigger code.
+        "decoy_url": "https://media.giphy.com/media/UoTiYh27n5nnmVjAi6/giphy.gif",
+        "decoy_default": False,
     },
     "live": {"file": ""},
     "gate": {
