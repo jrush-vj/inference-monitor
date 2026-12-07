@@ -271,8 +271,8 @@ def cpu_panel(snap: dict, cfg: dict) -> Panel:
         t_ = f"{cpu['temp']:.0f}°C" if cpu.get("temp") is not None else "–"
         p_ = f"{cpu['cpu_power']:.0f}W" if cpu.get("cpu_power") is not None else "–"
         f_ = f"{freq / 1000:.1f}G" if freq else "–"
-        spare_info = {"avg": ("AVG", f"{avg:.0f}%", "load"), "temp": ("TEMP", t_, "package"), "power": ("PWR", p_, "package"), "freq": ("CLK", f_, "average"),
-                      "legend": ("KEY", "P E" if topo["hybrid"] else "load", "bright=P" if topo["hybrid"] else "red=busy"), "threads": ("RUN", f"{len(pinned)}", "threads")}
+        spare_info = {"avg": ("AVG", f"{avg:.0f}%", "load"), "temp": ("TEMP", t_, "pkg"), "power": ("PWR", p_, "pkg"), "freq": ("CLK", f_, "avg"),
+                      "legend": ("KEY", "P|E" if topo["hybrid"] else "load", "P left" if topo["hybrid"] else "heat"), "threads": ("RUN", f"{len(pinned)}", "threads")}
         order = cfg["display"].get("cpu_spare", ["avg", "power", "freq", "legend", "temp"])
         spare = [spare_info[k] for k in order if k in spare_info][: plan["spare"]]
         tiles = [("core", i, v) for i, v in enumerate(cores)] + [("spare", x) for x in spare] + [None] * max(0, plan["spare"] - len(spare))
@@ -421,7 +421,7 @@ def stream_panel(snap: dict, cfg: dict) -> Panel:
     def draw(w, h):
         lv, st = snap.get("live") or {}, snap.get("state") or {}
         if not lv or not (lv.get("reasoning") or lv.get("answer")):
-            yield Text("waiting for a reply …  (live text needs the gate: see docs/live-text.md)", style="grey42")
+            yield Text("waiting for a reply …  (live text needs the gate: see docs/key-rotation.md)", style="grey42")
             return
         pieces = []
         if lv.get("reasoning"):

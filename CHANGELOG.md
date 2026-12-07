@@ -12,3 +12,7 @@ First release.
 ## 0.1.1
 
 - The model popup marks the loaded model for command backends (`match` and `engine` keys).
+
+## 0.1.2
+
+- Shorter labels on the spare CPU tiles so nothing is cut off; the live-text hint points at the right page.
