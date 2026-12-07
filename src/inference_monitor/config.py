@@ -41,6 +41,8 @@ DEFAULTS: dict = {
     },
     "live": {"file": ""},
     "gate": {
+        # auth = false: no keys, the gate only forwards requests and feeds the live-text panel (use it on localhost)
+        "auth": True,
         "listen": "0.0.0.0:8100",
         "upstream": "http://127.0.0.1:8080",
         "rotate_at": "00:00",

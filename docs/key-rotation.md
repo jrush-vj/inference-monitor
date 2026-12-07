@@ -34,3 +34,17 @@ and keep the engine's own port on localhost.
 - Without the gate you can still show a QR code for a fixed key with `[qr] key_file`.
 - The gate does not change the traffic; it does not log prompts or replies. The live file keeps the last 6000 characters of the current reply.
 - It is a convenience for a home network, not a replacement for TLS. Put it behind your own HTTPS if you expose it beyond your LAN.
+
+## Live text only (no keys)
+
+To get the live-text panel without any key handling, run the gate on localhost with `auth = false`, and point your chat front end at it:
+
+```toml
+[gate]
+auth = false
+listen = "127.0.0.1:8096"
+upstream = "http://127.0.0.1:8080"
+live_file = "~/.local/state/inference-monitor/live.json"
+```
+
+Requests then pass through unchanged and the dashboard shows the reply as it streams. Only clients that use the gate's port feed the panel.

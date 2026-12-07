@@ -82,3 +82,29 @@ def test_gate_requires_a_key_forwards_requests_and_taps_streamed_text(tmp_path):
     finally:
         proxy.shutdown()
         up.shutdown()
+
+
+def test_keyless_gate_forwards_without_a_key_and_still_taps_the_text(tmp_path):
+    class Upstream(BaseHTTPRequestHandler):
+        def log_message(self, *a):
+            pass
+
+        def do_POST(self):
+            self.rfile.read(int(self.headers["Content-Length"]))
+            self.send_response(200)
+            self.send_header("Content-Type", "text/event-stream")
+            self.end_headers()
+            self.wfile.write(b'data: {"model":"m","choices":[{"delta":{"content":"hi there"}}]}\n\ndata: [DONE]\n\n')
+
+    up = ThreadingHTTPServer(("127.0.0.1", 0), Upstream)
+    threading.Thread(target=up.serve_forever, daemon=True).start()
+    live = tmp_path / "live.json"
+    proxy = ThreadingHTTPServer(("127.0.0.1", 0), gate.make_handler(None, f"http://127.0.0.1:{up.server_address[1]}", live))
+    threading.Thread(target=proxy.serve_forever, daemon=True).start()
+    try:
+        req = urllib.request.Request(f"http://127.0.0.1:{proxy.server_address[1]}/v1/chat/completions", data=b"{}", headers={"Content-Type": "application/json"})
+        assert b"hi there" in urllib.request.urlopen(req, timeout=5).read()
+        assert json.loads(live.read_text())["answer"] == "hi there"
+    finally:
+        proxy.shutdown()
+        up.shutdown()

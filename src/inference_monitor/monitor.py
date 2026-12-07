@@ -82,6 +82,7 @@ class Monitor(threading.Thread):
         self.sess = {"requests": 0, "tin": 0, "tout": 0, "since": time.time()}
         self._current = None
         self._was_busy = False
+        self._live_mtime = None
 
     # ----- sampling -----
     def run(self) -> None:
@@ -108,13 +109,24 @@ class Monitor(threading.Thread):
         if state:
             s["cpu"]["engine_cpus"] = sorted(engine_cpus(state.get("pid")))
             self.track_session(state)
-        live_path = self.cfg["live"].get("file") or self.cfg["gate"].get("live_file")
-        live = read_json(live_path) if live_path and Path(expand(live_path)).exists() else {}
         qr = qr_info(self.cfg, (state or {}).get("url", ""))
         with self.lock:
             self.data = {"sys": s, "gpu": g, "state": state, "qr": qr}
-            self.live = live
             self.record(s, g, state)
+
+    def read_live(self) -> dict:
+        """The text of the reply being generated, from the file the gate (or any proxy) writes. Re-read only when it changed,
+        and called on every redraw, so the live panel follows the stream instead of the one-second sampler."""
+        path = self.cfg["live"].get("file") or self.cfg["gate"].get("live_file")
+        if not path:
+            return {}
+        try:
+            mtime = Path(expand(path)).stat().st_mtime
+        except OSError:
+            return {}
+        if mtime != self._live_mtime:
+            self._live_mtime, self.live = mtime, read_json(path)
+        return self.live
 
     def track_session(self, st: dict) -> None:
         """Counts finished requests and their tokens since the dashboard started."""
@@ -141,7 +153,7 @@ class Monitor(threading.Thread):
         with self.lock:
             snap = dict(self.data)
             engine_totals = (self.data.get("state") or {}).get("totals")
-            snap.update(hist={k: list(v) for k, v in self.hist.items()}, live=dict(self.live), popup=dict(self.popup) if self.popup else None,
+            snap.update(hist={k: list(v) for k, v in self.hist.items()}, live=dict(self.read_live()), popup=dict(self.popup) if self.popup else None,
                         notice=self.notice[0] if time.time() < self.notice[1] else "", error=self.error, sess=dict(engine_totals or self.sess),
                         switcher=self.switcher.name if self.switcher else "")
         return snap

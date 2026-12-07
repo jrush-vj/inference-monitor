@@ -227,3 +227,17 @@ def test_command_entries_are_marked_loaded_by_match():
     state = {"kind": "strata", "model_file": "Qwen4-UD-IQ4_XS-00001.gguf", "quant": "UD-IQ4_XS"}
     assert [m["loaded"] for m in sw.models(state)] == [False, True]
     assert [m["loaded"] for m in sw.models(None)] == [False, False]
+
+
+def test_live_text_is_reread_when_the_file_changes(tmp_path):
+    live = tmp_path / "live.json"
+    cfg = config.load("/nonexistent")
+    cfg["live"]["file"] = str(live)
+    mon = monitor.Monitor(cfg)
+    assert mon.read_live() == {}
+    live.write_text(json.dumps({"answer": "one", "done": False}))
+    assert mon.read_live()["answer"] == "one"
+    import os
+    live.write_text(json.dumps({"answer": "one two", "done": False}))
+    os.utime(live, (live.stat().st_atime, live.stat().st_mtime + 5))
+    assert mon.snapshot()["live"]["answer"] == "one two"

@@ -20,3 +20,8 @@ First release.
 ## 0.1.3
 
 - The gate reads a request body before refusing it, so a refused client sees the 401 instead of a reset connection.
+
+## 0.1.4
+
+- Live text follows the stream on every redraw, not once a second.
+- `[gate] auth = false`: a keyless gate that only taps the streamed text for the live panel.

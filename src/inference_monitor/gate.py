@@ -100,7 +100,7 @@ class LiveTap:
                 delta = ch.get("delta") or {}
                 self.reasoning += delta.get("reasoning_content") or delta.get("reasoning") or ""
                 self.answer += delta.get("content") or ""
-        if time.time() - self.last > 0.3:
+        if time.time() - self.last > 0.1:
             self.write(False)
 
     def write(self, done: bool) -> None:
@@ -114,7 +114,8 @@ class LiveTap:
             pass
 
 
-def make_handler(ring: KeyRing, upstream: str, live_file: Path | None):
+def make_handler(ring: "KeyRing | None", upstream: str, live_file: Path | None):
+    """ring=None runs the gate without keys: it only forwards requests and taps the streamed text."""
     up = urlparse(upstream)
 
     class Handler(BaseHTTPRequestHandler):
@@ -135,7 +136,7 @@ def make_handler(ring: KeyRing, upstream: str, live_file: Path | None):
             length = int(self.headers.get("Content-Length") or 0)
             body = self.rfile.read(length) if length else None  # read it even when refusing: closing with unread data resets the connection
             key = self.headers.get("Authorization", "").removeprefix("Bearer ").strip()
-            if not ring.valid(key):
+            if ring is not None and not ring.valid(key):
                 return self.deny()
             headers = {k: v for k, v in self.headers.items() if k.lower() not in HOP}
             conn = http.client.HTTPConnection(up.hostname, up.port or 80, timeout=3600)
@@ -176,16 +177,20 @@ def make_handler(ring: KeyRing, upstream: str, live_file: Path | None):
 
 def serve(cfg: dict) -> None:
     g = cfg["gate"]
-    ring = KeyRing(expand(g["state_file"]), g["rotate_at"], int(g["grace_minutes"]))
     host, _, port = g["listen"].rpartition(":")
     live = expand(g["live_file"]) if g.get("live_file") else None
+    ring = None
+    if g.get("auth", True):
+        ring = KeyRing(expand(g["state_file"]), g["rotate_at"], int(g["grace_minutes"]))
 
-    def rotator() -> None:
-        while True:
-            ring.tick()
-            time.sleep(5)
+        def rotator() -> None:
+            while True:
+                ring.tick()
+                time.sleep(5)
 
-    threading.Thread(target=rotator, daemon=True).start()
-    print(f"gate on {g['listen']} -> {g['upstream']}; keys in {g['state_file']}; next rotation "
-          f"{dt.datetime.fromtimestamp(ring.state['next_rotation']):%Y-%m-%d %H:%M}", flush=True)
+        threading.Thread(target=rotator, daemon=True).start()
+        print(f"gate on {g['listen']} -> {g['upstream']}; keys in {g['state_file']}; next rotation "
+              f"{dt.datetime.fromtimestamp(ring.state['next_rotation']):%Y-%m-%d %H:%M}", flush=True)
+    else:
+        print(f"gate on {g['listen']} -> {g['upstream']}; no keys (live text only)", flush=True)
     ThreadingHTTPServer((host or "0.0.0.0", int(port)), make_handler(ring, g["upstream"], live)).serve_forever()
